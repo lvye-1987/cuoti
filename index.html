@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>错题整理助手</title>
+    <!-- 引入Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入Font Awesome -->
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    
+    <!-- 配置Tailwind自定义颜色和字体 -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#3B82F6',
+                        secondary: '#10B981',
+                        accent: '#F59E0B',
+                        dark: '#1E293B',
+                        light: '#F8FAFC'
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    
+    <!-- 自定义工具类 -->
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .card-shadow {
+                box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            }
+            .btn-hover {
+                @apply transition-all duration-300 hover:shadow-lg transform hover:-translate-y-0.5;
+            }
+            .page-transition {
+                @apply transition-opacity duration-300;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 font-sans text-dark">
+    <!-- 主容器 -->
+    <div class="min-h-screen flex flex-col">
+        <!-- 顶部导航栏 -->
+        <header class="bg-white shadow-sm sticky top-0 z-50">
+            <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+                <h1 class="text-[clamp(1.2rem,5vw,1.5rem)] font-bold text-primary">错题整理助手</h1>
+                <div class="flex items-center space-x-4">
+                    <button id="settingsBtn" class="text-gray-600 hover:text-primary transition-colors">
+                        <i class="fa fa-cog text-xl"></i>
+                    </button>
+                    <button id="userBtn" class="w-9 h-9 rounded-full bg-primary/10 flex items-center justify-center text-primary">
+                        <i class="fa fa-user"></i>
+                    </button>
+                </div>
+            </div>
+        </header>
+        
+        <!-- 主内容区 -->
+        <main class="flex-1 container mx-auto px-4 py-6">
+            <!-- 首页 -->
+            <div id="homePage" class="page-transition">
+                <!-- 功能卡片 -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
+                    <div class="bg-white rounded-xl p-5 card-shadow btn-hover">
+                        <div class="flex items-start">
+                            <div class="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center text-primary mr-4">
+                                <i class="fa fa-camera text-xl"></i>
+                            </div>
+                            <div>
+                                <h2 class="text-lg font-semibold mb-1">拍照录入错题</h2>
+                                <p class="text-gray-500 text-sm">使用摄像头拍摄错题，自动识别题目内容</p>
+                            </div>
+                        </div>
+                        <button id="startCameraBtn" class="mt-4 w-full bg-primary text-white py-2 rounded-lg btn-hover">
+                            开始拍照
+                        </button>
+                    </div>
+                    
+                    <div class="bg-white rounded-xl p-5 card-shadow btn-hover">
+                        <div class="flex items-start">
+                            <div class="w-12 h-12 rounded-full bg-secondary/10 flex items-center justify-center text-secondary mr-4">
+                                <i class="fa fa-list-alt text-xl"></i>
+                            </div>
+                            <div>
+                                <h2 class="text-lg font-semibold mb-1">我的错题本</h2>
+                                <p class="text-gray-500 text-sm">查看和管理所有已整理的错题</p>
+                            </div>
+                        </div>
+                        <button id="viewNotebookBtn" class="mt-4 w-full bg-secondary text-white py-2 rounded-lg btn-hover">
+                            查看错题本
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- 最近错题 -->
+                <div class="mb-6">
+                    <div class="flex justify-between items-center mb-4">
+                        <h2 class="text-xl font-bold">最近错题</h2>
+                        <button class="text-primary text-sm">查看全部</button>
+                    </div>
+                    
+                    <div id="recentQuestions" class="space-y-4 max-h-[400px] overflow-y-auto pr-2">
+                        <!-- 示例错题卡片 -->
+                        <div class="bg-white rounded-xl p-4 card-shadow btn-hover">
+                            <div class="flex justify-between items-start mb-2">
+                                <span class="bg-red-100 text-red-600 text-xs px-2 py-1 rounded-full">数学</span>
+                                <span class="text-gray-400 text-xs">2023-06-15</span>
+                            </div>
+                            <p class="text-sm mb-3 line-clamp-2">已知二次函数f(x) = ax² + bx + c的图像经过点(1, 2)，且在x=2处取得极值，求函数的解析式...</p>
+                            <div class="flex justify-between items-center">
+                                <div class="flex space-x-2">
+                                    <button class="text-gray-500 hover:text-primary text-sm">
+                                        <i class="fa fa-edit mr-1"></i>编辑
+                                    </button>
+                                    <button class="text-gray-500 hover:text-red-500 text-sm">
+                                        <i class="fa fa-trash mr-1"></i>删除
+                                    </button>
+                                </div>
+                                <button class="text-primary text-sm">查看详情</button>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-white rounded-xl p-4 card-shadow btn-hover">
+                            <div class="flex justify-between items-start mb-2">
+                                <span class="bg-blue-100 text-blue-600 text-xs px-2 py-1 rounded-full">物理</span>
+                                <span class="text-gray-400 text-xs">2023-06-12</span>
+                            </div>
+                            <p class="text-sm mb-3 line-clamp-2">一个质量为m的物体在光滑水平面上受到水平力F的作用，从静止开始运动，求t秒后的速度和位移...</p>
+                            <div class="flex justify-between items-center">
+                                <div class="flex space-x-2">
+                                    <button class="text-gray-500 hover:text-primary text-sm">
+                                        <i class="fa fa-edit mr-1"></i>编辑
+                                    </button>
+                                    <button class="text-gray-500 hover:text-red-500 text-sm">
+                                        <i class="fa fa-trash mr-1"></i>删除
+                                    </button>
+                                </div>
+                                <button class="text-primary text-sm">查看详情</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 拍照页面 -->
+            <div id="cameraPage" class="page-transition hidden">
+                <div class="mb-4 flex items-center">
+                    <button id="backFromCameraBtn" class="text-gray-600 mr-2">
+                        <i class="fa fa-arrow-left text-xl"></i>
+                    </button>
+                    <h2 class="text-xl font-bold">拍摄错题</h2>
+                </div>
+                
+                <!-- 相机预览区域 -->
+                <div class="relative w-full rounded-xl overflow-hidden bg-black mb-4" style="padding-top: 133%;">
+                    <video id="cameraPreview" class="absolute top-0 left-0 w-full h-full object-cover"></video>
+                    <canvas id="canvas" class="absolute top-0 left-0 w-full h-full hidden"></canvas>
+                    
+                    <!-- 拍照框 -->
+                    <div class="absolute top-1/4 left-1/4 w-1/2 h-1/2 border-2 border-white/50 rounded-lg flex items-center justify-center">
+                        <div class="w-full h-full flex items-center justify-center">
+                            <div class="w-10 h-10 border-t-2 border-l-2 border-white"></div>
+                            <div class="w-10 h-10 border-t-2 border-r-2 border-white"></div>
+                        </div>
+                        <div class="absolute bottom-0 left-0 right-0 flex items-center justify-center">
+                            <div class="w-10 h-10 border-b-2 border-l-2 border-white"></div>
+                            <div class="w-10 h-10 border-b-2 border-r-2 border-white"></div>
+                        </div>
+                    </div>
+                    
+                    <!-- 提示文字 -->
+                    <div class="absolute bottom-4 left-0 right-0 text-center text-white text-sm bg-black/30 py-1">
+                        请将题目对齐到框内拍摄
+                    </div>
+                </div>
+                
+                <!-- 相机控制按钮 -->
+                <div class="flex justify-center items-center space-x-8 mb-6">
+                    <button id="switchCameraBtn" class="w-12 h-12 rounded-full bg-white shadow-md flex items-center justify-center text-gray-700 btn-hover">
+                        <i class="fa fa-refresh"></i>
+                    </button>
+                    <button id="takePhotoBtn" class="w-16 h-16 rounded-full bg-primary shadow-lg flex items-center justify-center text-white btn-hover">
+                        <i class="fa fa-camera text-xl"></i>
+                    </button>
+                    <button id="galleryBtn" class="w-12 h-12 rounded-full bg-white shadow-md flex items-center justify-center text-gray-700 btn-hover">
+                        <i class="fa fa-image"></i>
+                    </button>
+                </div>
+                
+                <!-- 照片编辑区域 (初始隐藏) -->
+                <div id="photoEditArea" class="hidden">
+                    <h3 class="text-lg font-semibold mb-3">编辑照片</h3>
+                    
+                    <div class="bg-white rounded-xl p-4 card-shadow mb-4">
+                        <img id="capturedImage" src="" alt="拍摄的错题照片" class="w-full h-auto rounded-lg mb-4">
+                        
+                        <!-- 编辑工具 -->
+                        <div class="grid grid-cols-4 gap-2 mb-4">
+                            <button id="removeHandwritingBtn" class="flex flex-col items-center justify-center p-2 bg-gray-100 rounded-lg hover:bg-gray-200 transition-colors">
+                                <i class="fa fa-eraser text-lg mb-1"></i>
+                                <span class="text-xs">去除手写</span>
+                            </button>
+                            <button class="flex flex-col items-center justify-center p-2 bg-gray-100 rounded-lg hover:bg-gray-200 transition-colors">
+                                <i class="fa fa-crop text-lg mb-1"></i>
+                                <span class="text-xs">裁剪</span>
+                            </button>
+                            <button class="flex flex-col items-center justify-center p-2 bg-gray-100 rounded-lg hover:bg-gray-200 transition-colors">
+                                <i class="fa fa-adjust text-lg mb-1"></i>
+                                <span class="text-xs">亮度</span>
+                            </button>
+                            <button class="flex flex-col items-center justify-center p-2 bg-gray-100 rounded-lg hover:bg-gray-200 transition-colors">
+                                <i class="fa fa-magic text-lg mb-1"></i>
+                                <span class="text-xs">增强</span>
+                            </button>
+                        </div>
+                        
+                        <!-- 题目信息 -->
+                        <div class="space-y-3">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">题目科目</label>
+                                <select class="w-full p-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary">
+                                    <option value="math">数学</option>
+                                    <option value="physics">物理</option>
+                                    <option value="chemistry">化学</option>
+                                    <option value="biology">生物</option>
+                                    <option value="chinese">语文</option>
+                                    <option value="english">英语</option>
+                                    <option value="history">历史</option>
+                                    <option value="geography">地理</option>
+                                    <option value="politics">政治</option>
+                                </select>
+                            </div>
+                            
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">错误原因</label>
+                                <textarea class="w-full p-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary" rows="2" placeholder="请输入错误原因..."></textarea>
+                            </div>
+                            
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">备注</label>
+                                <textarea class="w-full p-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary" rows="2" placeholder="请输入备注信息..."></textarea>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="flex space-x-3">
+                        <button id="retakePhotoBtn" class="flex-1 py-3 bg-gray-200 text-gray-700 rounded-lg font-medium btn-hover">
+                            重拍
+                        </button>
+                        <button id="saveQuestionBtn" class="flex-1 py-3 bg-primary text-white rounded-lg font-medium btn-hover">
+                            保存到错题本
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 错题本页面 -->
+            <div id="notebookPage" class="page-transition hidden">
+                <div class="mb-4 flex items-center">
+                    <button id="backFromNotebookBtn" class="text-gray-600 mr-2">
+                        <i class="fa fa-arrow-left text-xl"></i>
+                    </button>
+                    <h2 class="text-xl font-bold">我的错题本</h2>
+                </div>
+                
+                <!-- 分类筛选 -->
+                <div class="flex overflow-x-auto pb-2 mb-4 space-x-2">
+                    <button class="whitespace-nowrap px-4 py-2 bg-primary text-white rounded-full text-sm">
+                        全部
+                    </button>
+                    <button class="whitespace-nowrap px-4 py-2 bg-white text-gray-700 rounded-full text-sm shadow-sm hover:shadow btn-hover">
+                        数学
+                    </button>
+                    <button class="whitespace-nowrap px-4 py-2 bg-white text-gray-700 rounded-full text-sm shadow-sm hover:shadow btn-hover">
+                        物理
+                    </button>
+                    <button class="whitespace-nowrap px-4 py-2 bg-white text-gray-700 rounded-full text-sm shadow-sm hover:shadow btn-hover">
+                        化学
+                    </button>
+                    <button class="whitespace-nowrap px-4 py-2 bg-white text-gray-700 rounded-full text-sm shadow-sm hover:shadow btn-hover">
+                        语文
+                    </button>
+                    <button class="whitespace-nowrap px-4 py-2 bg-white text-gray-700 rounded-full text-sm shadow-sm hover:shadow btn-hover">
+                        英语
+                    </button>
+                </div>
+                
+                <!-- 错题列表 -->
+                <div id="questionList" class="space-y-4">
+                    <!-- 这里会通过JavaScript动态填充 -->
+                </div>
+            </div>
+        </main>
+        
+        <!-- 底部导航 -->
+        <footer class="bg-white border-t border-gray-200 py-2 sticky bottom-0 z-40">
+            <div class="container mx-auto">
+                <div class="flex justify-around">
+                    <button class="flex flex-col items-center justify-center text-primary">
+                        <i class="fa fa-home text-xl"></i>
+                        <span class="text-xs mt-1">首页</span>
+                    </button>
+                    <button class="flex flex-col items-center justify-center text-gray-500 hover:text-primary transition-colors">
+                        <i class="fa fa-search text-xl"></i>
+                        <span class="text-xs mt-1">搜索</span>
+                    </button>
+                    <button id="addQuestionBtn" class="flex flex-col items-center justify-center -mt-6">
+                        <div class="w-14 h-14 rounded-full bg-primary text-white flex items-center justify-center shadow-lg btn-hover">
+                            <i class="fa fa-plus text-xl"></i>
+                        </div>
+                    </button>
+                    <button class="flex flex-col items-center justify-center text-gray-500 hover:text-primary transition-colors">
+                        <i class="fa fa-bar-chart text-xl"></i>
+                        <span class="text-xs mt-1">分析</span>
+                    </button>
+                    <button class="flex flex-col items-center justify-center text-gray-500 hover:text-primary transition-colors">
+                        <i class="fa fa-user text-xl"></i>
+                        <span class="text-xs mt-1">我的</span>
+                    </button>
+                </div>
+            </div>
+        </footer>
+        
+        <!-- 提示消息组件 -->
+        <div id="toast" class="fixed bottom-20 left-1/2 transform -translate-x-1/2 bg-dark text-white px-4 py-2 rounded-lg shadow-lg opacity-0 transition-opacity duration-300 flex items-center">
+            <i id="toastIcon" class="fa fa-check-circle mr-2"></i>
+            <span id="toastMessage">操作成功</span>
+        </div>
+    </div>
+    
+    <script>
+        // 页面元素
+        const homePage = document.getElementById('homePage');
+        const cameraPage = document.getElementById('cameraPage');
+        const notebookPage = document.getElementById('notebookPage');
+        const cameraPreview = document.getElementById('cameraPreview');
+        const canvas = document.getElementById('canvas');
+        const capturedImage = document.getElementById('capturedImage');
+        const photoEditArea = document.getElementById('photoEditArea');
+        const questionList = document.getElementById('questionList');
+        
+        // 按钮元素
+        const startCameraBtn = document.getElementById('startCameraBtn');
+        const viewNotebookBtn = document.getElementById('viewNotebookBtn');
+        const backFromCameraBtn = document.getElementById('backFromCameraBtn');
+        const backFromNotebookBtn = document.getElementById('backFromNotebookBtn');
+        const takePhotoBtn = document.getElementById('takePhotoBtn');
+        const retakePhotoBtn = document.getElementById('retakePhotoBtn');
+        const saveQuestionBtn = document.getElementById('saveQuestionBtn');
+        const switchCameraBtn = document.getElementById('switchCameraBtn');
+        const galleryBtn = document.getElementById('galleryBtn');
+        const addQuestionBtn = document.getElementById('addQuestionBtn');
+        const removeHandwritingBtn = document.getElementById('removeHandwritingBtn');
+        
+        // 相机相关变量
+        let stream = null;
+        let currentCamera = 'environment'; // 默认使用后置摄像头
+        
+        // 错题数据
+        let errorQuestions = [
+            {
+                id: 1,
+                subject: '数学',
+                subjectColor: 'bg-red-100 text-red-600',
+                date: '2023-06-15',
+                content: '已知二次函数f(x) = ax² + bx + c的图像经过点(1, 2)，且在x=2处取得极值，求函数的解析式以及单调区间。',
+                image: 'https://picsum.photos/seed/math1/400/200',
+                reason: '计算错误，求导过程中符号出错',
+                note: '需要加强二次函数求导练习'
+            },
+            {
+                id: 2,
+                subject: '物理',
+                subjectColor: 'bg-blue-100 text-blue-600',
+                date: '2023-06-12',
+                content: '一个质量为m的物体在光滑水平面上受到水平力F的作用，从静止开始运动，求t秒后的速度和位移。',
+                image: 'https://picsum.photos/seed/physics1/400/200',
+                reason: '忘记使用牛顿第二定律F=ma',
+                note: '注意运动学公式与力学公式的结合'
+            },
+            {
+                id: 3,
+                subject: '英语',
+                subjectColor: 'bg-purple-100 text-purple-600',
+                date: '2023-06-10',
+                content: 'Choose the correct form of the verb: She _____ (study) English for 5 years.',
+                image: 'https://picsum.photos/seed/english1/400/200',
+                reason: '时态错误，应该使用现在完成进行时',
+                note: '现在完成时与现在完成进行时的区别'
+            },
+            {
+                id: 4,
+                subject: '化学',
+                subjectColor: 'bg-green-100 text-green-600',
+                date: '2023-06-08',
+                content: '写出实验室制取氧气的化学反应方程式，并说明反应类型。',
+                image: 'https://picsum.photos/seed/chemistry1/400/200',
+                reason: '方程式配平错误',
+                note: '需要多练习化学方程式的配平'
+            }
+        ];
+        
+        // 页面切换函数
+        function showPage(pageId) {
+            homePage.classList.add('hidden');
+            cameraPage.classList.add('hidden');
+            notebookPage.classList.add('hidden');
+            
+            document.getElementById(pageId).classList.remove('hidden');
+        }
+        
+        // 显示提示消息
+        function showToast(message, isSuccess = true) {
+            const toast = document.getElementById('toast');
+            const toastMessage = document.getElementById('toastMessage');
+            const toastIcon = document.getElementById('toastIcon');
+            
+            toastMessage.textContent = message;
+            toastIcon.className = isSuccess ? 'fa fa-check-circle mr-2' : 'fa fa-exclamation-circle mr-2';
+            
+            toast.classList.remove('opacity-0');
+            toast.classList.add('opacity-100');
+            
+            setTimeout(() => {
+                toast.classList.remove('opacity-100');
+                toast.classList.add('opacity-0');
+            }, 2000);
+        }
+        
+        // 初始化相机
+        async function initCamera() {
+            try {
+                // 停止之前的流
+                if (stream) {
+                    stream.getTracks().forEach(track => track.stop());
+                }
+                
+                // 获取新的流
+                stream = await navigator.mediaDevices.getUserMedia({
+                    video: { 
+                        facingMode: currentCamera,
+                        width: { ideal: window.innerWidth },
+                        height: { ideal: window.innerHeight }
+                    }
+                });
+                
+                cameraPreview.srcObject = stream;
+                
+                // 隐藏编辑区域，显示预览
+                photoEditArea.classList.add('hidden');
+            } catch (err) {
+                console.error('无法访问摄像头:', err);
+                showToast('无法访问摄像头，请检查权限', false);
+            }
+        }
+        
+        // 切换摄像头
+        function toggleCamera() {
+            currentCamera = currentCamera === 'environment' ? 'user' : 'environment';
+            initCamera();
+        }
+        
+        // 拍摄照片
+        function takePhoto() {
+            const ctx = canvas.getContext('2d');
+            canvas.width = cameraPreview.videoWidth;
+            canvas.height = cameraPreview.videoHeight;
+            ctx.drawImage(cameraPreview, 0, 0, canvas.width, canvas.height);
+            
+            // 将canvas内容转为图片
+            capturedImage.src = canvas.toDataURL('image/jpeg');
+            
+            // 隐藏预览，显示编辑区域
+            photoEditArea.classList.remove('hidden');
+        }
+        
+        // 模拟去除手写痕迹
+        function removeHandwriting() {
+            showToast('正在处理手写痕迹...');
+            
+            // 模拟处理延迟
+            setTimeout(() => {
+                // 这里只是模拟效果，实际应用中需要使用图像处理算法
+                capturedImage.style.filter = 'contrast(1.2) brightness(1.1)';
+                showToast('手写痕迹已去除');
+            }, 1500);
+        }
+        
+        // 保存错题
+        function saveQuestion() {
+            // 创建新错题对象
+            const newQuestion = {
+                id: errorQuestions.length + 1,
+                subject: document.querySelector('select').value,
+                subjectColor: getSubjectColor(document.querySelector('select').value),
+                date: new Date().toISOString().split('T')[0],
+                content: '新拍摄的错题',
+                image: capturedImage.src,
+                reason: document.querySelectorAll('textarea')[0].value || '未填写',
+                note: document.querySelectorAll('textarea')[1].value || '无'
+            };
+            
+            // 添加到错题列表
+            errorQuestions.unshift(newQuestion);
+            
+            // 保存成功提示
+            showToast('错题已保存到错题本');
+            
+            // 切换到首页
+            showPage('homePage');
+            
+            // 更新最近错题列表
+            updateRecentQuestions();
+        }
+        
+        // 获取科目对应的颜色类
+        function getSubjectColor(subject) {
+            const colors = {
+                'math': 'bg-red-100 text-red-600',
+                'physics': 'bg-blue-100 text-blue-600',
+                'chemistry': 'bg-green-100 text-green-600',
+                'biology': 'bg-emerald-100 text-emerald-600',
+                'chinese': 'bg-amber-100 text-amber-600',
+                'english': 'bg-purple-100 text-purple-600',
+                'history': 'bg-rose-100 text-rose-600',
+                'geography': 'bg-sky-100 text-sky-600',
+                'politics': 'bg-violet-100 text-violet-600'
+            };
+            
+            return colors[subject] || 'bg-gray-100 text-gray-600';
+        }
+        
+        // 更新最近错题列表
+        function updateRecentQuestions() {
+            const recentQuestionsContainer = document.getElementById('recentQuestions');
+            recentQuestionsContainer.innerHTML = '';
+            
+            // 只显示最近的3道错题
+            const recentQuestions = errorQuestions.slice(0, 3);
+            
+            recentQuestions.forEach(question => {
+                const questionCard = document.createElement('div');
+                questionCard.className = 'bg-white rounded-xl p-4 card-shadow btn-hover';
+                questionCard.innerHTML = `
+                    <div class="flex justify-between items-start mb-2">
+                        <span class="${question.subjectColor} text-xs px-2 py-1 rounded-full">${getSubjectName(question.subject)}</span>
+                        <span class="text-gray-400 text-xs">${question.date}</span>
+                    </div>
+                    <p class="text-sm mb-3 line-clamp-2">${question.content}</p>
+                    <div class="flex justify-between items-center">
+                        <div class="flex space-x-2">
+                            <button class="text-gray-500 hover:text-primary text-sm">
+                                <i class="fa fa-edit mr-1"></i>编辑
+                            </button>
+                            <button class="text-gray-500 hover:text-red-500 text-sm">
+                                <i class="fa fa-trash mr-1"></i>删除
+                            </button>
+                        </div>
+                        <button class="text-primary text-sm">查看详情</button>
+                    </div>
+                `;
+                recentQuestionsContainer.appendChild(questionCard);
+            });
+        }
+        
+        // 获取科目名称
+        function getSubjectName(subjectCode) {
+            const subjects = {
+                'math': '数学',
+                'physics': '物理',
+                'chemistry': '化学',
+                'biology': '生物',
+                'chinese': '语文',
+                'english': '英语',
+                'history': '历史',
+                'geography': '地理',
+                'politics': '政治'
+            };
+            
+            return subjects[subjectCode] || subjectCode;
+        }
+        
+        // 渲染错题本列表
+        function renderQuestionList() {
+            questionList.innerHTML = '';
+            
+            errorQuestions.forEach(question => {
+                const questionCard = document.createElement('div');
+                questionCard.className = 'bg-white rounded-xl overflow-hidden card-shadow btn-hover';
+                questionCard.innerHTML = `
+                    <img src="${question.image}" alt="${question.content}" class="w-full h-48 object-cover">
+                    <div class="p-4">
+                        <div class="flex justify-between items-start mb-2">
+                            <span class="${question.subjectColor} text-xs px-2 py-1 rounded-full">${getSubjectName(question.subject)}</span>
+                            <span class="text-gray-400 text-xs">${question.date}</span>
+                        </div>
+                        <p class="text-sm mb-3">${question.content}</p>
+                        
+                        <div class="mb-3">
+                            <h4 class="text-xs font-semibold text-gray-500 mb-1">错误原因:</h4>
+                            <p class="text-sm text-gray-600">${question.reason}</p>
+                        </div>
+                        
+                        <div class="flex justify-between items-center">
+                            <button class="text-gray-500 hover:text-primary text-sm">
+                                <i class="fa fa-edit mr-1"></i>编辑
+                            </button>
+                            <button class="text-gray-500 hover:text-red-500 text-sm">
+                                <i class="fa fa-trash mr-1"></i>删除
+                            </button>
+                        </div>
+                    </div>
+                `;
+                questionList.appendChild(questionCard);
+            });
+        }
+        
+        // 事件监听器
+        startCameraBtn.addEventListener('click', () => {
+            showPage('cameraPage');
+            initCamera();
+        });
+        
+        viewNotebookBtn.addEventListener('click', () => {
+            showPage('notebookPage');
+            renderQuestionList();
+        });
+        
+        backFromCameraBtn.addEventListener('click', () => {
+            // 停止相机流
+            if (stream) {
+                stream.getTracks().forEach(track => track.stop());
+                stream = null;
+            }
+            showPage('homePage');
+        });
+        
+        backFromNotebookBtn.addEventListener('click', () => {
+            showPage('homePage');
+        });
+        
+        takePhotoBtn.addEventListener('click', takePhoto);
+        
+        retakePhotoBtn.addEventListener('click', () => {
+            photoEditArea.classList.add('hidden');
+        });
+        
+        saveQuestionBtn.addEventListener('click', saveQuestion);
+        
+        switchCameraBtn.addEventListener('click', toggleCamera);
+        
+        galleryBtn.addEventListener('click', () => {
+            showToast('从相册选择功能待实现', false);
+        });
+        
+        addQuestionBtn.addEventListener('click', () => {
+            showPage('cameraPage');
+            initCamera();
+        });
+        
+        removeHandwritingBtn.addEventListener('click', removeHandwriting);
+        
+        // 初始化页面
+        document.addEventListener('DOMContentLoaded', () => {
+            updateRecentQuestions();
+        });
+    </script>
+</body>
+</html>
